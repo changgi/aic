@@ -1,0 +1,109 @@
+# ═══════════════════════════════════════════════════════════════
+# Archive Integrity Checker — docker-compose (관측 스택 포함)
+# ═══════════════════════════════════════════════════════════════
+# 운영용: AIC + OTEL Collector + Prometheus + Grafana + Jaeger
+#
+# 실행:   docker compose -f docker/compose.observability.yml up -d
+# Grafana: http://localhost:3000 (admin/admin)
+# Jaeger:  http://localhost:16686
+# Prometheus: http://localhost:9090
+# ═══════════════════════════════════════════════════════════════
+
+services:
+  aic:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: aic:2.0
+    container_name: aic-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      AIC_ALLOWED_ROOTS: "/archives"
+      AIC_MAX_UPLOAD_BYTES: "104857600"
+      AIC_API_KEY: "${AIC_API_KEY:-}"
+      AIC_LOG_LEVEL: "INFO"
+      # OTEL 활성화 → otel-collector로 전송
+      AIC_OTEL_ENABLED: "1"
+      AIC_OTEL_SERVICE_NAME: "archive-integrity"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"
+      OTEL_EXPORTER_OTLP_INSECURE: "true"
+    volumes:
+      - type: bind
+        source: ${ARCHIVE_PATH:-./sample_archive}
+        target: /archives
+        read_only: true
+      - aic_baselines:/data/baselines
+    tmpfs:
+      - /data/uploads:size=1g
+    depends_on:
+      - otel-collector
+    networks: [aic_net]
+
+  # ─────────────────────────────────────────────────────
+  # OpenTelemetry Collector — 메트릭/트레이스 수집
+  # ─────────────────────────────────────────────────────
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:0.95.0
+    container_name: aic-otel
+    command: ["--config=/etc/otel-collector-config.yaml"]
+    volumes:
+      - ./otel-collector-config.yaml:/etc/otel-collector-config.yaml:ro
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+    networks: [aic_net]
+
+  # ─────────────────────────────────────────────────────
+  # Prometheus — 메트릭 저장/쿼리
+  # ─────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: aic-prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.retention.time=30d"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prom_data:/prometheus
+    ports: ["9090:9090"]
+    networks: [aic_net]
+
+  # ─────────────────────────────────────────────────────
+  # Jaeger — 트레이스 저장/조회
+  # ─────────────────────────────────────────────────────
+  jaeger:
+    image: jaegertracing/all-in-one:1.55
+    container_name: aic-jaeger
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"   # UI
+      - "14268:14268"   # collector
+    networks: [aic_net]
+
+  # ─────────────────────────────────────────────────────
+  # Grafana — 통합 대시보드
+  # ─────────────────────────────────────────────────────
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: aic-grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "${GRAFANA_PASSWORD:-admin}"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./grafana-datasources.yaml:/etc/grafana/provisioning/datasources/datasources.yaml:ro
+    ports: ["3000:3000"]
+    depends_on: [prometheus, jaeger]
+    networks: [aic_net]
+
+volumes:
+  aic_baselines:
+  prom_data:
+  grafana_data:
+
+networks:
+  aic_net:
+    driver: bridge

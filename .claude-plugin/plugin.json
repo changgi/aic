@@ -1,0 +1,14 @@
+{
+  "name": "aic",
+  "version": "2.0.0",
+  "description": "기록물 무결성 검사기 — 이관·보존 기록물 점검, 베이스라인 변조 추적, MCP 연결 스킬 모음",
+  "author": { "name": "송창기", "url": "https://github.com/changgi" },
+  "homepage": "https://github.com/changgi/aic",
+  "license": "MIT",
+  "skills": [
+    "./skills/aic-archive-audit",
+    "./skills/aic-baseline-officer",
+    "./skills/aic-mcp-connect"
+  ],
+  "keywords": ["archives", "integrity", "records-management", "mcp", "korean"]
+}

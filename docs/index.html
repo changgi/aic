@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aic — 기록물 무결성 검사기 | 깨진 기록물을 결재 전에 잡아냅니다</title>
+<meta name="description" content="aic는 공공기관 기록물 폴더를 한 번에 검사합니다. 형식 분류·확장자 위장·형식별 심층 손상·베이스라인 변조 추적·MCP·REST API까지, 폐쇄망에서도 도는 Python 도구.">
+<meta name="theme-color" content="#0c1014">
+<meta property="og:title" content="aic — 기록물 무결성 검사기">
+<meta property="og:description" content="형식 분류부터 변조 시계열 추적까지. 12건 표본 실측 결과를 브라우저에서 그대로 확인하세요.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="shell topbar__inner">
+    <a class="brand" href="#top" aria-label="aic 홈">
+      <span class="brand__mark" aria-hidden="true">aic</span>
+      <span class="brand__name">Archive Integrity Checker</span>
+      <span class="brand__sub">v2.0</span>
+    </a>
+    <nav class="topnav" aria-label="주요 메뉴">
+      <a href="#demo">체험</a>
+      <a href="#checks">검사 항목</a>
+      <a href="#how">동작 방식</a>
+      <a href="#cli">CLI</a>
+      <a href="#skills">스킬·하네스</a>
+    </nav>
+    <a class="topbar__cta" href="https://github.com/changgi/aic">GitHub ↗</a>
+  </div>
+</header>
+
+<main id="top">
+
+  <section class="hero shell" aria-labelledby="hero-title">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span> 기록관리 실무 도구 · Python 3.10+ · MIT</p>
+    <h1 id="hero-title">깨진 기록물을,<br><em>결재 전에</em> 잡아냅니다.</h1>
+    <p class="hero__lead">
+      aic는 기록물 폴더를 한 번에 훑어 <b>형식 분류 · 확장자 위장 · 형식별 심층 손상 · 변조 시계열</b>을
+      한 장의 리포트로 남깁니다. 클라우드도, API 키도 필요 없습니다. 폐쇄망 PC에서 그대로 돕니다.
+    </p>
+    <div class="hero__actions">
+      <a class="btn btn--primary" href="#demo">실측 결과 보기</a>
+      <a class="btn btn--ghost" href="#cli">설치·실행 명령</a>
+    </div>
+    <ul class="hero__meta">
+      <li><b>74</b> 자동 테스트</li>
+      <li><b>41</b> 형식별 검사 규칙</li>
+      <li><b>4</b> 실행 표면 (CLI·REST·MCP·Docker)</li>
+      <li><b>0원</b> 외부 API 비용</li>
+    </ul>
+
+    <dl class="metrics">
+      <div class="metric">
+        <dt>표본 기록물</dt>
+        <dd>12<span>건</span></dd>
+      </div>
+      <div class="metric">
+        <dt>손상·의심 검출</dt>
+        <dd>4<span>건</span></dd>
+      </div>
+      <div class="metric">
+        <dt>베이스라인 변경</dt>
+        <dd>4<span>건</span></dd>
+      </div>
+      <div class="metric">
+        <dt>검사 소요</dt>
+        <dd>&lt;1<span>초</span></dd>
+      </div>
+    </dl>
+  </section>
+
+  <section class="section shell" id="demo" aria-labelledby="demo-title">
+    <div class="section__head">
+      <div>
+        <p class="section__kicker">Live output</p>
+        <h2 id="demo-title">표본 12건, 실제 aic 출력 그대로</h2>
+        <p class="section__desc">
+          아래 화면은 지어낸 예시가 아니라 <code>scripts/build_demo_data.py</code>가 표본 폴더를 만들고
+          aic를 실제로 돌려 저장한 JSON을 읽어 그립니다. 상태 칩을 눌러 거르고, 파일을 눌러 검사 근거를 보세요.
+        </p>
+      </div>
+      <p class="section__aside">
+        0바이트 파일은 해시가 없어 베이스라인에서 제외되므로, 아래 비교에서 “추가”로 나타날 수 있습니다.
+      </p>
+    </div>
+
+    <div class="demo">
+      <div class="demo__bar">
+        <span class="demo__title">aic-check ./sample-archive -r --json report.json</span>
+        <span class="demo__badge" id="demo-badge">불러오는 중…</span>
+      </div>
+
+      <div class="demo__body">
+        <div class="demo__list">
+          <div class="filters" id="filters" role="group" aria-label="상태 필터"></div>
+          <ul class="filelist" id="filelist" aria-label="검사한 파일 목록"></ul>
+        </div>
+        <div class="detail" id="detail" aria-live="polite">
+          <p class="detail__type">검사 결과를 불러오는 중입니다…</p>
+        </div>
+      </div>
+
+      <div class="diff">
+        <div class="diff__head">
+          <h3>베이스라인 비교</h3>
+          <span id="diffmeta">—</span>
+        </div>
+        <ul class="diff__rows" id="diffrows"></ul>
+      </div>
+
+      <p class="demo__note" id="demo-env">
+        표본은 정상 PDF·PNG·JPEG·HWPX·DOCX·TXT, 확장자 위장 1건, 잘린 PDF, 0바이트, 헤더 소실,
+        손상 ZIP, 미판별 바이너리로 구성됩니다.
+      </p>
+    </div>
+  </section>
+
+  <section class="section shell" id="checks" aria-labelledby="checks-title">
+    <div class="section__head">
+      <div>
+        <p class="section__kicker">Coverage</p>
+        <h2 id="checks-title">형식마다 다른 방식으로 봅니다</h2>
+        <p class="section__desc">
+          확장자만 보는 검사는 위장 파일을 놓칩니다. aic는 내용 시그니처로 형식을 먼저 판별한 뒤,
+          형식별로 실제 파서를 돌려 “열리지 않는 파일”을 찾습니다.
+        </p>
+      </div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <caption>형식별 심층 검사 항목 (선택 의존성이 없으면 해당 검사는 자동 생략되고, 생략 사실이 리포트에 남습니다)</caption>
+        <thead>
+          <tr>
+            <th scope="col">형식</th>
+            <th scope="col">검사 방법</th>
+            <th scope="col">잡아내는 것</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>PDF</code></td>
+            <td>%PDF 헤더 · %%EOF · pypdf 페이지 순회</td>
+            <td>전송 중 잘림, 페이지 트리 손상, 헤더 소실</td>
+          </tr>
+          <tr>
+            <td><code>PNG · JPEG · GIF · TIFF</code></td>
+            <td>Pillow 디코드 + 시그니처 대조</td>
+            <td>디코드 실패, 확장자 위장, 0바이트</td>
+          </tr>
+          <tr>
+            <td><code>DOCX · XLSX · PPTX</code></td>
+            <td>ZIP 구조 + XML 파싱</td>
+            <td>중앙 디렉토리 손상, 깨진 XML, OOXML 위장</td>
+          </tr>
+          <tr>
+            <td><code>HWPX</code></td>
+            <td>ZIP + version.xml · content.hpf</td>
+            <td>한글 문서 컨테이너 손상</td>
+          </tr>
+          <tr>
+            <td><code>HWP · DOC · XLS</code></td>
+            <td>OLE(CFB) 시그니처 + olefile</td>
+            <td>구형 한글·오피스 파일 손상</td>
+          </tr>
+          <tr>
+            <td><code>ZIP</code></td>
+            <td>testzip() 전수 검사</td>
+            <td>CRC 오류, 잘린 아카이브</td>
+          </tr>
+          <tr>
+            <td><code>MP4 · WAV · MP3</code></td>
+            <td>ffprobe(있으면) + 시그니처</td>
+            <td>재생 불가 미디어, 컨테이너 손상</td>
+          </tr>
+          <tr>
+            <td><code>TXT · CSV · XML · JSON</code></td>
+            <td>UTF-8/CP949 판별, XML·JSON 파싱</td>
+            <td>인코딩 깨짐, 구조 오류</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="section shell" id="how" aria-labelledby="how-title">
+    <div class="section__head">
+      <div>
+        <p class="section__kicker">Pipeline</p>
+        <h2 id="how-title">한 번 읽고, 네 번 판단합니다</h2>
+      </div>
+      <p class="section__aside">단일 패스 IO — 해시·헤더·트레일러를 한 번의 읽기로 모아 대용량 기록물에서도 IO를 아낍니다.</p>
+    </div>
+
+    <ol class="flow">
+      <li>
+        <h3>분류</h3>
+        <p>내용 시그니처(또는 Magika)로 실제 형식을 판별하고, 선언 확장자와 대조해 위장을 표시합니다.</p>
+      </li>
+      <li>
+        <h3>심층 검사</h3>
+        <p>형식별 파서를 돌려 헤더·구조·페이지·디코드를 확인하고, 오류와 경고를 한도 내에서 기록합니다.</p>
+      </li>
+      <li>
+        <h3>베이스라인</h3>
+        <p>SHA-256 스냅샷을 저장해 두고, 다음 검사에서 변경·추가·삭제·이동을 구분해 냅니다.</p>
+      </li>
+      <li>
+        <h3>보고</h3>
+        <p>콘솔 요약, JSON·CSV 리포트, REST API, MCP 도구, SMS 알림까지 같은 결과를 여러 표면으로 냅니다.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="section shell" id="cli" aria-labelledby="cli-title">
+    <div class="section__head">
+      <div>
+        <p class="section__kicker">Quickstart</p>
+        <h2 id="cli-title">설치는 한 줄, 검사도 한 줄</h2>
+      </div>
+    </div>
+
+    <div class="split">
+      <div>
+        <pre><code><span class="c"># 1. 설치 (CLI만 필요하면 기본 설치)</span>
+pip install <span class="s">"aic"</span>
+
+<span class="c"># 2. 단일 파일 검사</span>
+aic-check <span class="s">./공문001.pdf</span>
+
+<span class="c"># 3. 폴더 일괄 + 결재용 리포트</span>
+aic-check <span class="s">./2026년_이관기록</span> -r \
+  --json report.json --csv report.csv
+
+<span class="c"># 4. 베이스라인 저장 → 다음 달 비교</span>
+aic-baseline <span class="s">./이관기록</span> -r --save baseline_2026Q4.json
+aic-baseline <span class="s">./이관기록</span> -r --compare baseline_2026Q4.json
+
+<span class="c"># 5. REST API / MCP</span>
+pip install <span class="s">"aic[api,mcp]"</span>
+aic-api            <span class="c"># http://localhost:8000/docs</span>
+python -m aic.mcp_server</code></pre>
+      </div>
+      <ul class="list-plain">
+        <li><b>결재에 바로 붙는 출력</b> JSON은 시스템 연계용, CSV는 엑셀 검토용, 콘솔 요약은 보고용으로 나눠 씁니다.</li>
+        <li><b>폐쇄망 전제</b> 외부 전송이 없고, 선택 의존성이 없어도 핵심 검사가 동작합니다. Docker 이미지도 포함됩니다.</li>
+        <li><b>시계열 추적</b> 같은 폴더를 주기적으로 검사하면 변조·삭제·이동이 “언제 생겼는지” 남습니다.</li>
+        <li><b>알림</b> 치명 변경이 감지되면 네이버 SENS SMS로 담당자에게 통보할 수 있습니다(선택).</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section shell" id="skills" aria-labelledby="skills-title">
+    <div class="section__head">
+      <div>
+        <p class="section__kicker">Skills &amp; Harness</p>
+        <h2 id="skills-title">AI에게 “기록물 점검”을 시키는 방법까지 들어 있습니다</h2>
+        <p class="section__desc">
+          저장소에는 도구만이 아니라, 에이전트가 같은 절차로 일하게 만드는 스킬과 품질 게이트가 함께 있습니다.
+        </p>
+      </div>
+    </div>
+
+    <div class="cards">
+      <article class="card">
+        <span class="card__tag">skills/aic-archive-audit</span>
+        <h3>이관 기록물 점검 스킬</h3>
+        <p>폴더를 받아 검사 → 상태 분류 → 결재용 요약·CSV까지 한 절차로 수행하게 하는 SKILL.md.</p>
+        <code>python scripts/quality_gate.py</code>
+      </article>
+      <article class="card">
+        <span class="card__tag">skills/aic-baseline-officer</span>
+        <h3>베이스라인 관리 스킬</h3>
+        <p>분기 스냅샷 저장, 변경 3분류(변조·삭제·추가) 판정, 알림 기준까지 정한 운영 절차.</p>
+        <code>aic-baseline --compare</code>
+      </article>
+      <article class="card">
+        <span class="card__tag">skills/aic-mcp-connect</span>
+        <h3>MCP 연결 스킬</h3>
+        <p>Claude Desktop·Claude Code에 aic MCP 서버를 붙이고, 자연어로 검사·비교를 호출하는 설정법.</p>
+        <code>python -m aic.mcp_server</code>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer class="footer">
+  <div class="shell footer__inner">
+    <p style="margin:0">
+      <strong>aic</strong> — Archive Integrity Checker · MIT License ·
+      © <span id="year">2026</span> 송창기
+    </p>
+    <nav class="footer__links" aria-label="바깥 링크">
+      <a href="https://github.com/changgi/aic">저장소</a>
+      <a href="https://github.com/changgi/aic#readme">README</a>
+      <a href="https://github.com/changgi/aic/tree/main/skills">스킬</a>
+      <a href="https://github.com/changgi/aic/issues">이슈</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/app.js" defer></script>
+</body>
+</html>

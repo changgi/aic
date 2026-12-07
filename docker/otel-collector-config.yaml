@@ -1,0 +1,53 @@
+# OpenTelemetry Collector 설정
+# AIC → 이곳으로 OTLP 전송 → Prometheus + Jaeger 분기
+
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 5s
+    send_batch_size: 1024
+  memory_limiter:
+    check_interval: 1s
+    limit_mib: 512
+    spike_limit_mib: 128
+
+exporters:
+  # 메트릭 → Prometheus
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: aic
+    const_labels:
+      env: production
+
+  # 트레이스 → Jaeger (OTLP)
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+  # 디버그 — 콘솔 로그 (개발 시 유용)
+  debug:
+    verbosity: basic
+
+extensions:
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+service:
+  extensions: [health_check]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/jaeger, debug]
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [prometheus]

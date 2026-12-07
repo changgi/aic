@@ -1,0 +1,110 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aic"
+version = "2.0.0"
+description = "Archive Integrity Checker — 기록물 무결성 검사 시스템"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "카일", email = "noreply@example.com" }]
+keywords = ["archive", "integrity", "records-management", "magika", "korean"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Information Technology",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: System :: Archiving",
+]
+
+# 핵심 의존성만 — 선택 기능은 extras로
+dependencies = [
+    "magika>=0.6.0",
+    "pypdf>=4.0.0",
+    "Pillow>=10.0.0",
+    "olefile>=0.46",
+    "chardet>=5.0.0",
+]
+
+[project.optional-dependencies]
+api = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.27.0",
+    "python-multipart>=0.0.9",
+    "anyio>=4.0.0",
+]
+notifier = ["requests>=2.31.0"]
+mcp = ["mcp>=1.0.0"]
+spanner = ["google-cloud-spanner>=3.40.0"]
+streaming = ["ijson>=3.2.0"]
+telemetry = [
+    "opentelemetry-api>=1.20",
+    "opentelemetry-sdk>=1.20",
+    "opentelemetry-exporter-otlp>=1.20",
+    "opentelemetry-instrumentation-fastapi>=0.41b0",
+]
+prometheus = [
+    "opentelemetry-exporter-prometheus>=0.41b0",
+    "prometheus-client>=0.19",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=4.0",
+    "httpx>=0.27",
+    "ruff>=0.4",
+    "psutil>=5.9",
+]
+all = [
+    "fastapi>=0.110.0",
+    "uvicorn[standard]>=0.27.0",
+    "python-multipart>=0.0.9",
+    "anyio>=4.0.0",
+    "requests>=2.31.0",
+    "mcp>=1.0.0",
+    "ijson>=3.2.0",
+    "opentelemetry-api>=1.20",
+    "opentelemetry-sdk>=1.20",
+    "opentelemetry-exporter-otlp>=1.20",
+    "opentelemetry-instrumentation-fastapi>=0.41b0",
+]
+
+[project.scripts]
+aic-check    = "aic.cli:check_main"
+aic-baseline = "aic.cli:baseline_main"
+aic-api      = "aic.cli:api_main"
+aic-migrate  = "aic.cli:migrate_main"
+
+[project.urls]
+Documentation = "https://github.com/changgi/aic"
+Source = "https://github.com/changgi/aic"
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+include = ["aic*"]
+exclude = ["tests*", "docker*", "docs*"]
+
+[tool.setuptools.package-data]
+aic = ["*.sql"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = ["-v", "--tb=short", "--strict-markers"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]   # line-too-long은 case-by-case

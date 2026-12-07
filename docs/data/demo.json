@@ -1,0 +1,324 @@
+{
+ "generated_at": "2026-12-08T07:43:37",
+ "tool": "aic — Archive Integrity Checker",
+ "version": "2.0.0",
+ "environment": {
+  "magika": false,
+  "pypdf": true,
+  "pillow": true,
+  "python": "3.12.16"
+ },
+ "summary": {
+  "total_files": 12,
+  "by_status": {
+   "corrupted": 3,
+   "suspicious": 1,
+   "intact": 7,
+   "empty": 1
+  },
+  "by_type": {
+   "pdf": 3,
+   "png": 2,
+   "": 1,
+   "bin": 1,
+   "docx": 1,
+   "hwpx": 1,
+   "jpeg": 1,
+   "txt": 1,
+   "zip": 1
+  }
+ },
+ "files": [
+  {
+   "filename": "broken.pdf",
+   "size_bytes": 519,
+   "declared_extension": "pdf",
+   "detected_label": "pdf",
+   "detected_description": "application/pdf",
+   "detection_score": 0.7,
+   "extension_match": true,
+   "file_status": "corrupted",
+   "content_status": "corrupted",
+   "errors": [
+    "PDF 파싱 실패: Stream has ended unexpectedly"
+   ],
+   "warnings": [
+    "%%EOF 마커가 마지막 1KB에 없음 — 잘림 의심"
+   ],
+   "metadata": {
+    "pdf_version": "1.4",
+    "_check_duration_ms": 0.6
+   },
+   "overall_status": "corrupted",
+   "sha256_short": "9ce4ccd729ca9fe6"
+  },
+  {
+   "filename": "broken.zip",
+   "size_bytes": 68,
+   "declared_extension": "zip",
+   "detected_label": "zip",
+   "detected_description": "application/zip",
+   "detection_score": 0.7,
+   "extension_match": true,
+   "file_status": "corrupted",
+   "content_status": "corrupted",
+   "errors": [
+    "ZIP 구조 손상: File is not a zip file"
+   ],
+   "warnings": [],
+   "metadata": {
+    "_check_duration_ms": 0.2
+   },
+   "overall_status": "corrupted",
+   "sha256_short": "7890943cdac899a1"
+  },
+  {
+   "filename": "fake.pdf",
+   "size_bytes": 132,
+   "declared_extension": "pdf",
+   "detected_label": "png",
+   "detected_description": "image/png",
+   "detection_score": 0.7,
+   "extension_match": false,
+   "file_status": "suspicious",
+   "content_status": "intact",
+   "errors": [],
+   "warnings": [
+    "확장자 불일치: 선언 '.pdf' vs 감지 'png' (권장 확장자: ['png'])"
+   ],
+   "metadata": {
+    "format": "PNG",
+    "size": [
+     48,
+     48
+    ],
+    "mode": "RGB",
+    "_check_duration_ms": 4.9
+   },
+   "overall_status": "suspicious",
+   "sha256_short": "ba2b88bfa853272e"
+  },
+  {
+   "filename": "noheader.pdf",
+   "size_bytes": 550,
+   "declared_extension": "pdf",
+   "detected_label": "pdf",
+   "detected_description": "application/pdf",
+   "detection_score": 0.0,
+   "extension_match": true,
+   "file_status": "corrupted",
+   "content_status": "corrupted",
+   "errors": [
+    "PDF 시그니처 없음 (%PDF- 헤더 누락)"
+   ],
+   "warnings": [],
+   "metadata": {
+    "_check_duration_ms": 0.4
+   },
+   "overall_status": "corrupted",
+   "sha256_short": "02a7304a701a4b57"
+  },
+  {
+   "filename": "noise.bin",
+   "size_bytes": 512,
+   "declared_extension": "bin",
+   "detected_label": "bin",
+   "detected_description": "application/octet-stream",
+   "detection_score": 0.0,
+   "extension_match": true,
+   "file_status": "intact",
+   "content_status": "unchecked",
+   "errors": [],
+   "warnings": [],
+   "metadata": {
+    "_check_duration_ms": 0.1
+   },
+   "overall_status": "unchecked",
+   "sha256_short": "110009dcee21620b"
+  },
+  {
+   "filename": "ok.docx",
+   "size_bytes": 611,
+   "declared_extension": "docx",
+   "detected_label": "docx",
+   "detected_description": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+   "detection_score": 0.7,
+   "extension_match": true,
+   "file_status": "intact",
+   "content_status": "intact",
+   "errors": [],
+   "warnings": [],
+   "metadata": {
+    "entry_count": 3,
+    "compressed_size": 255,
+    "uncompressed_size": 285,
+    "container_type": "OOXML",
+    "_check_duration_ms": 2.5
+   },
+   "overall_status": "intact",
+   "sha256_short": "6cc4e77aba4ab7de"
+  },
+  {
+   "filename": "ok.hwpx",
+   "size_bytes": 563,
+   "declared_extension": "hwpx",
+   "detected_label": "hwpx",
+   "detected_description": "application/hwp+zip",
+   "detection_score": 0.7,
+   "extension_match": true,
+   "file_status": "intact",
+   "content_status": "intact",
+   "errors": [],
+   "warnings": [],
+   "metadata": {
+    "entry_count": 4,
+    "compressed_size": 91,
+    "uncompressed_size": 91,
+    "container_type": "ZIP",
+    "_check_duration_ms": 0.4
+   },
+   "overall_status": "intact",
+   "sha256_short": "b3a4a88caa94ce78"
+  },
+  {
+   "filename": "ok.jpg",
+   "size_bytes": 664,
+   "declared_extension": "jpg",
+   "detected_label": "jpeg",
+   "detected_description": "image/jpeg",
+   "detection_score": 0.7,
+   "extension_match": true,
+   "file_status": "intact",
+   "content_status": "intact",
+   "errors": [],
+   "warnings": [],
+   "metadata": {
+    "format": "JPEG",
+    "size": [
+     48,
+     48
+    ],
+    "mode": "RGB",
+    "_check_duration_ms": 0.4
+   },
+   "overall_status": "intact",
+   "sha256_short": "cf576d50de6395b0"
+  },
+  {
+   "filename": "ok.pdf",
+   "size_bytes": 559,
+   "declared_extension": "pdf",
+   "detected_label": "pdf",
+   "detected_description": "application/pdf",
+   "detection_score": 0.7,
+   "extension_match": true,
+   "file_status": "intact",
+   "content_status": "intact",
+   "errors": [],
+   "warnings": [],
+   "metadata": {
+    "pdf_version": "1.4",
+    "page_count": 1,
+    "_check_duration_ms": 0.9
+   },
+   "overall_status": "intact",
+   "sha256_short": "8aad527e8953e02b"
+  },
+  {
+   "filename": "ok.png",
+   "size_bytes": 132,
+   "declared_extension": "png",
+   "detected_label": "png",
+   "detected_description": "image/png",
+   "detection_score": 0.7,
+   "extension_match": true,
+   "file_status": "intact",
+   "content_status": "intact",
+   "errors": [],
+   "warnings": [],
+   "metadata": {
+    "format": "PNG",
+    "size": [
+     48,
+     48
+    ],
+    "mode": "RGB",
+    "_check_duration_ms": 0.3
+   },
+   "overall_status": "intact",
+   "sha256_short": "ba2b88bfa853272e"
+  },
+  {
+   "filename": "ok.txt",
+   "size_bytes": 67,
+   "declared_extension": "txt",
+   "detected_label": "txt",
+   "detected_description": "text/plain",
+   "detection_score": 0.3,
+   "extension_match": true,
+   "file_status": "intact",
+   "content_status": "intact",
+   "errors": [],
+   "warnings": [],
+   "metadata": {
+    "encoding_used": "utf-8",
+    "sampled_bytes": 67,
+    "_check_duration_ms": 0.1
+   },
+   "overall_status": "intact",
+   "sha256_short": "be936bc9f0765ccf"
+  },
+  {
+   "filename": "zero.pdf",
+   "size_bytes": 0,
+   "declared_extension": "pdf",
+   "detected_label": "",
+   "detected_description": "",
+   "detection_score": 0.0,
+   "extension_match": false,
+   "file_status": "empty",
+   "content_status": "empty",
+   "errors": [
+    "0바이트 파일"
+   ],
+   "warnings": [],
+   "metadata": {},
+   "overall_status": "empty",
+   "sha256_short": ""
+  }
+ ],
+ "baseline_diff": {
+  "baseline_created_at": "2026-12-08T07:43:37",
+  "changes": [
+   {
+    "filename": "ok.txt",
+    "change_type": "modified",
+    "severity": "critical",
+    "detail": ""
+   },
+   {
+    "filename": "zero.pdf",
+    "change_type": "added",
+    "severity": "info",
+    "detail": ""
+   },
+   {
+    "filename": "새로들어온기록.txt",
+    "change_type": "added",
+    "severity": "info",
+    "detail": ""
+   },
+   {
+    "filename": "ok.png",
+    "change_type": "removed",
+    "severity": "warning",
+    "detail": ""
+   }
+  ],
+  "by_type": {
+   "added": 2,
+   "modified": 1,
+   "removed": 1
+  }
+ }
+}

@@ -1,0 +1,66 @@
+# ═══════════════════════════════════════════════════════════════
+# Archive Integrity Checker — docker-compose
+# ═══════════════════════════════════════════════════════════════
+# 실행:   docker compose -f docker/compose.yml up -d
+# 로그:   docker compose -f docker/compose.yml logs -f aic
+# 종료:   docker compose -f docker/compose.yml down
+# ═══════════════════════════════════════════════════════════════
+
+services:
+  aic:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: aic:2.0
+    container_name: aic-api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      # 보안 — 검사 허용 디렉토리 화이트리스트 (필수 설정)
+      AIC_ALLOWED_ROOTS: "/archives"
+      # 한도
+      AIC_MAX_UPLOAD_BYTES: "104857600"   # 100MB
+      AIC_MAX_DIR_FILES: "10000"
+      AIC_MAX_FILE_SIZE: "524288000"      # 500MB
+      # API 키 (운영에서는 .env 사용)
+      AIC_API_KEY: "${AIC_API_KEY:-}"
+      # 로깅
+      AIC_LOG_LEVEL: "INFO"
+      # Naver SENS SMS (선택)
+      NAVER_SENS_KEY:    "${NAVER_SENS_KEY:-}"
+      NAVER_SENS_SECRET: "${NAVER_SENS_SECRET:-}"
+      NAVER_SENS_SVC_ID: "${NAVER_SENS_SVC_ID:-}"
+      NAVER_SENS_FROM:   "${NAVER_SENS_FROM:-}"
+    volumes:
+      # 검사 대상 — 운영에서는 실제 기록물 보관소 경로로 변경
+      - type: bind
+        source: ${ARCHIVE_PATH:-./sample_archive}
+        target: /archives
+        read_only: true
+      # 베이스라인 영속화 (컨테이너 재시작 후에도 유지)
+      - aic_baselines:/data/baselines
+      # 업로드 임시 — tmpfs로 디스크 안 씀
+    tmpfs:
+      - /data/uploads:size=1g
+    healthcheck:
+      test: ["CMD", "python", "-c",
+             "import urllib.request,sys; r=urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health',timeout=5); sys.exit(0 if r.status==200 else 1)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: "2.0"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  aic_baselines:
+    driver: local
