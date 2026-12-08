@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script id="lang-boot">/* KO/EN — 접속 환경(시간대+브라우저 언어) 자동 판별, 그리기 전에 정한다. */
+(function(){try{var m=location.search.match(/[?&]lang=(en|ko)\b/),q=m?m[1]:'';var KEY='ls-lang:'+(location.pathname.split('/')[1]||'root'),s='';try{s=(localStorage.getItem(KEY)||'').toLowerCase();}catch(e){}var L=q||((s==='en'||s==='ko')?s:(function(){try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';var nl=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();if(tz==='Asia/Seoul'||nl.indexOf('ko')===0)return 'ko';}catch(e){}return 'en';})());var r=document.documentElement;r.setAttribute('lang',L);r.setAttribute('data-lang',L);if(!q&&L==='en'){try{var u=new URL(location.href);u.searchParams.set('lang',L);history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}}catch(e){}})();</script>
+
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>aic — 기록물 무결성 검사기 | 깨진 기록물을 결재 전에 잡아냅니다</title>

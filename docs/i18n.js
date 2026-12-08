@@ -167,6 +167,17 @@
            : autoLang();
   var isEN = LANG === 'en';
 
+  /* 자동으로 정한 언어도 주소에 반영한다 — 일부 앱 스크립트가 ?lang= 을 직접 읽어
+     데이터 라벨·영문 스냅샷을 고르기 때문(예: regional-balance-finder·semi-dashboard).
+     방문 기록을 늘리지 않도록 replaceState 로만 바꾼다. */
+  if (!qLang) {
+    try {
+      var u0 = new URL(location.href);
+      u0.searchParams.set('lang', LANG);
+      history.replaceState(null, '', u0.pathname + (u0.search || '') + u0.hash);
+    } catch (e) { /* noop */ }
+  }
+
   /* KO|EN 을 직접 누르면 그 선택을 저장한다 — 해외에서도 한국어로 고정되고 다음 방문에도 유지된다 */
   document.addEventListener('click', function (ev) {
     var a = ev.target && ev.target.closest ? ev.target.closest('.ls a[lang], #lang-switch a[lang]') : null;
