@@ -142,7 +142,39 @@
 
   var params;
   try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
-  var isEN = !!(params && String(params.get('lang') || '').toLowerCase() === 'en');
+
+  /* ── 접속 환경 자동 언어 (2026-12-08) ──────────────────────────────────────
+     우선순위: ① ?lang=ko|en  ② KO|EN 을 직접 눌러 저장한 localStorage  ③ 자동 판별.
+     시간대가 Asia/Seoul 이거나 브라우저 언어가 ko* 이면 한국어, 그 외(해외 시간대 +
+     비한국어 브라우저)면 영어. 외부 네트워크 요청 없음 — Intl·localStorage 만 쓴다. */
+  var LKEY = 'ls-lang:' + (location.pathname.split('/')[1] || 'root');
+  var qLang = '', savedLang = '';
+  try { qLang = String((params && params.get('lang')) || '').toLowerCase(); } catch (e) { qLang = ''; }
+  try { savedLang = String(localStorage.getItem(LKEY) || '').toLowerCase(); } catch (e) { savedLang = ''; }
+
+  function autoLang() {
+    try {
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { tz = ''; }
+      var nl = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+      if (tz === 'Asia/Seoul' || nl.indexOf('ko') === 0) return 'ko';
+    } catch (e) { /* noop */ }
+    return 'en';
+  }
+
+  var LANG = (qLang === 'ko' || qLang === 'en') ? qLang
+           : (savedLang === 'ko' || savedLang === 'en') ? savedLang
+           : autoLang();
+  var isEN = LANG === 'en';
+
+  /* KO|EN 을 직접 누르면 그 선택을 저장한다 — 해외에서도 한국어로 고정되고 다음 방문에도 유지된다 */
+  document.addEventListener('click', function (ev) {
+    var a = ev.target && ev.target.closest ? ev.target.closest('.ls a[lang], #lang-switch a[lang]') : null;
+    if (!a) return;
+    var v = String(a.getAttribute('hreflang') || a.getAttribute('lang') || '').toLowerCase();
+    if (v !== 'ko' && v !== 'en') return;
+    try { localStorage.setItem(LKEY, v); } catch (e) { /* noop */ }
+  }, true);
 
   function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
 
@@ -307,7 +339,8 @@
   function hrefFor(lang) {
     var u;
     try { u = new URL(location.href); } catch (e) { return lang === 'en' ? '?lang=en' : '?'; }
-    if (lang === 'en') u.searchParams.set('lang', 'en'); else u.searchParams.delete('lang');
+    /* KO 도 ?lang=ko 로 남긴다 — 해외 접속자가 링크를 복사·북마크해도 한국어로 고정된다 */
+    u.searchParams.set('lang', lang === 'en' ? 'en' : 'ko');
     return u.pathname + (u.search || '') + u.hash;
   }
 
