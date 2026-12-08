@@ -279,11 +279,13 @@
   /* ── KO/EN control — header slot, fixed pill as fallback ─────────────────── */
   var CSS = '' +
     '.ls{--ls-line:rgba(127,127,127,.42);--ls-hover:rgba(127,127,127,.14);--ls-on:rgba(127,127,127,.20);' +
+    '--ls-ink:#0f172a;color:var(--ls-ink);' +
     'display:inline-flex;align-items:center;gap:0;flex:0 0 auto;padding:2px;border:1px solid var(--ls-line);' +
     'border-radius:999px;font:800 12px/1 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;' +
     'letter-spacing:.04em;vertical-align:middle}' +
+    '.ls[data-ink="light"]{--ls-ink:#f5f7fa;--ls-line:rgba(255,255,255,.30);--ls-hover:rgba(255,255,255,.12);--ls-on:rgba(255,255,255,.18)}' +
     '.ls a{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0 10px;' +
-    'border-radius:999px;color:inherit;text-decoration:none;transition:background-color .18s,color .18s}' +
+    'border-radius:999px;color:var(--ls-ink);text-decoration:none;transition:background-color .18s,color .18s}' +
     '.ls a:hover{background:var(--ls-hover)}' +
     '.ls a:focus-visible{outline:2px solid currentColor;outline-offset:2px}' +
     '.ls a[aria-current="true"]{background:var(--ls-on);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:2px}' +
@@ -313,6 +315,7 @@
 
     var box = document.createElement('div');
     box.className = 'ls';
+    box.setAttribute('data-ink', ds.ink || 'dark');
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', 'Language / 언어');
     box.innerHTML =
