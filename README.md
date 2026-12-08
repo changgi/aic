@@ -158,3 +158,19 @@ MIT License · © 2026 송창기
 ---
 
 @카일의_AI_기록관리 · Soli Deo Gloria
+
+<!-- handoff:start -->
+## 이어서 분석 — 제품군 연계 (`hub-nav` · `?q=` · `?inspect=`)
+
+이 사이트는 `hub/hub-nav.js`(제품군 **G2**)를 쓰고, 아래 형제 도구로 맥락을 넘긴다.
+기록물 무결성 검사 → PDF 쪽수·OCR · 처리방침 대조.
+
+| 도구 | 주소 | 넘기는 값 |
+|---|---|---|
+| pdf-batch-analyzer | https://pdf-batch-analyzer.archives.ai.kr/ | `?q=<파일명>` |
+| privacy-policy-redline | https://changgi.github.io/privacy-policy-redline/?inspect=demo | `?inspect=demo` |
+
+받는 쪽 규칙은 같다 — `?q=<문구>`는 120자로 자르고 제어문자를 지운 뒤 화면에는 `textContent`로만 넣는다.
+검색·필터가 있는 도구는 그 문구로 바로 좁히고, 없으면 「이어받은 질의」로만 남긴다.
+`?inspect=<값>`은 그 도구의 특정 구역·샘플·실험실을 바로 연다.
+<!-- handoff:end -->

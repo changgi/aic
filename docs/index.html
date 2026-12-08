@@ -18,6 +18,26 @@
 <link rel="canonical" href="https://aic.archives.ai.kr/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/app.css">
+<style>
+  /* 🔗 이어서 분석 — 11종 공통 연계 띠 (2026-12-08) */
+  .xhand{--xh-acc:#35d3b4;--xh-line:rgba(255,255,255,.22);--xh-bg:rgba(53,211,180,.07);display:flex;flex-wrap:wrap;gap:10px 16px;
+    align-items:center;box-sizing:border-box;width:100%;max-width:100%;margin:22px 0 0;padding:14px 16px;
+    border:1px solid var(--xh-line);border-left:3px solid var(--xh-acc);border-radius:12px;
+    background:var(--xh-bg);color:inherit;font-size:15px;line-height:1.55}
+  .xhand__head{margin:0;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;flex:1 1 320px;min-width:0}
+  .xhand__tag{font-weight:800;color:var(--xh-acc);white-space:nowrap}
+  .xhand__ctx{opacity:.94;overflow-wrap:anywhere}
+  .xhand__note{margin:0;flex:1 1 100%;font-size:14px;opacity:.92;overflow-wrap:anywhere}
+  .xhand__note[hidden]{display:none}
+  .xhand__links{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+  .xhand a{display:inline-flex;align-items:center;min-height:44px;padding:9px 15px;border-radius:999px;
+    border:1px solid var(--xh-line);color:inherit;font-size:14px;font-weight:700;text-decoration:none;
+    transition:border-color .18s,color .18s,background-color .18s}
+  .xhand a:hover,.xhand a:focus-visible{border-color:var(--xh-acc);color:var(--xh-acc);background:rgba(127,127,127,.08)}
+  .xhand a:focus-visible{outline:2px solid var(--xh-acc);outline-offset:2px}
+  @media (max-width:640px){.xhand{padding:12px;font-size:14.5px}.xhand a{font-size:13.5px;padding:8px 12px}}
+  @media (prefers-reduced-motion:reduce){.xhand a{transition:none}}
+</style>
 </head>
 <body>
 
@@ -124,6 +144,17 @@
       </p>
     </div>
   </section>
+
+  <div class="shell">
+    <div class="xhand" id="xhand">
+      <p class="xhand__head"><span class="xhand__tag">🔗 이어서</span> <span class="xhand__ctx" id="xhandCtx">표본 검사 결과에서 이어가기</span></p>
+      <ul class="xhand__links">
+        <li><a id="xh-pdf" href="https://pdf-batch-analyzer.archives.ai.kr/">📄 PDF 쪽수·OCR 분석 ↗</a></li>
+        <li><a id="xh-prv" href="https://changgi.github.io/privacy-policy-redline/?inspect=demo">📝 처리방침 개정 대조 ↗</a></li>
+      </ul>
+      <p class="xhand__note" id="xhandNote" hidden></p>
+    </div>
+  </div>
 
   <section class="section shell" id="checks" aria-labelledby="checks-title">
     <div class="section__head">
@@ -311,5 +342,71 @@ python -m aic.mcp_server</code></pre>
 </footer>
 
 <script src="assets/app.js" defer></script>
+<script src="https://changgi.archives.ai.kr/hub/hub-nav.js" data-group="g2" defer></script>
+<script>
+/* 🔗 이어서 분석 — ?q= / ?inspect= 계약 (2026-12-08)
+   ?q=<문구>       이 도구가 검색·필터를 가진 경우 그 문구로 바로 좁힌다. 없으면 '이어받은 질의'로만 남긴다.
+   ?inspect=<값>   이 도구의 특정 구역·샘플·실험실을 바로 연다.
+   값은 제어문자를 지우고 120자로 자르며, 화면에는 textContent 로만 넣는다. */
+(function () {
+  "use strict";
+  function $(id) { return document.getElementById(id); }
+  function clean(v) {
+    return (v == null ? "" : String(v)).replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim().slice(0, 120);
+  }
+  function link(base, param, val) {
+    if (!val) return base;
+    return base + (base.indexOf("?") >= 0 ? "&" : "?") + param + "=" + encodeURIComponent(val);
+  }
+  var ctx = $("xhandCtx"), note = $("xhandNote");
+  var INQ = "", INI = "";
+  try {
+    var sp = new URLSearchParams(location.search);
+    INQ = clean(sp.get("q"));
+    INI = clean(sp.get("inspect"));
+  } catch (e) { /* 옛 브라우저·깨진 URL: 기본 화면 그대로 */ }
+  function term() { var b = document.querySelector('#filelist button[aria-current="true"] .name'); return b ? b.textContent : ""; }
+  function say(t) { if (!note) return; note.textContent = t || ""; note.hidden = !t; }
+  function paint() {
+    var t = clean(term());
+    var carry = INQ || t;
+    if (ctx) {
+      ctx.textContent = INQ
+        ? ("이어받은 질의 “" + INQ + "”" + (t && t !== INQ ? " · 지금 “" + t + "”" : ""))
+        : (t ? "지금 “" + t + "”" : "표본 검사 결과에서 이어가기");
+    }
+    if ($("xh-pdf")) $("xh-pdf").href = link("https://pdf-batch-analyzer.archives.ai.kr/", "q", carry);
+  }
+
+  function start() {
+    paint();
+    var fl = $("filelist");
+    if (fl && window.MutationObserver) {
+      new MutationObserver(function () { paint(); }).observe(fl, { childList: true, subtree: true });
+    }
+    if (INQ || INI) {
+var tries = 0;
+      (function seek() {
+        var btns = document.querySelectorAll("#filelist button");
+        for (var i = 0; i < btns.length; i++) {
+          var nm = btns[i].querySelector(".name");
+          if (nm && nm.textContent.toLowerCase().indexOf(INQ.toLowerCase()) >= 0) {
+            btns[i].click();
+            say("표본 기록물 중 “" + INQ + "”를 찾아 열었습니다.");
+            var demo = $("demo");
+            if (demo && demo.scrollIntoView) setTimeout(function () { demo.scrollIntoView({ behavior: "auto", block: "start" }); }, 150);
+            return;
+          }
+        }
+        if (++tries < 20) { setTimeout(seek, 100); return; }
+        say("표본 12건에는 “" + INQ + "”가 없습니다 — 파일 이름 조각으로 다시 넘겨 보세요.");
+      })();
+    }
+  }
+  if (document.readyState === "complete") { setTimeout(start, 80); }
+  else { window.addEventListener("load", function () { setTimeout(start, 80); }); }
+})();
+</script>
+
 </body>
 </html>
