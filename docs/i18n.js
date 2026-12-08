@@ -131,7 +131,7 @@
   var RULES = [["실측 (\\d+)건", "g", "measured $1 files"], ["^(\\d+)건$", "g", "$1 files"], ["변경 (\\d+)", "g", "changed $1"], ["추가 (\\d+)", "g", "added $1"], ["삭제 (\\d+)", "g", "removed $1"], ["이동 (\\d+)", "g", "moved $1"], ["이어받은 질의 “([^”]*)”", "g", "Carried query “$1”"], ["지금 “([^”]*)”", "g", "now “$1”"], ["표본 기록물 중 “([^”]*)”를 찾아 열었습니다\\.", "g", "Opened the sample record “$1”."], ["표본 (\\d+)건에는 “([^”]*)”가 없습니다 — 파일 이름 조각으로 다시 넘겨 보세요\\.", "g", "No sample among the $1 matches “$2” — try a fragment of the file name."]];
   var TITLE_EN = "aic — Archive Integrity Checker | Broken records caught before sign-off";
   var META_EN = {"description": "aic checks a public body's records folder in one pass — format classification, extension disguise, per-format deep damage, baseline tamper tracking, MCP and a REST API, in a Python tool that runs air-gapped.", "og:title": "aic — Archive Integrity Checker", "og:description": "From format classification to a tamper timeline. See the measured results for 12 sample records right in the browser."};
-  var SITE_CSS = "@media (max-width:700px){.topbar__inner{gap:10px}}";
+  var SITE_CSS = "";
 
   var KO = /[\uac00-\ud7af]/;
   var KO_G = /[\uac00-\ud7af]/g;
@@ -293,6 +293,12 @@
     '.ls .ls-d{display:contents}' +
     '.ls .ls-m{display:none}' +
     '@media (max-width:640px){.ls .ls-d{display:none}.ls .ls-m{display:inline-flex}}' +
+    /* 좁은 화면: 헤더 흐름에서 빠져 왼쪽 아래에 떠 있는다 (사이트 내비가 세로로 접히지 않게).
+       backdrop-filter 가 걸린 헤더 안에서는 position:fixed 의 기준이 헤더가 되므로 body 로 옮겨 단다. */
+    '.ls[data-placed="float"]{position:fixed;left:12px;bottom:12px;z-index:2147483000;--ls-ink:#f8fafc;' +
+    '--ls-line:rgba(255,255,255,.30);--ls-hover:rgba(255,255,255,.14);--ls-on:rgba(255,255,255,.20);' +
+    'background:rgba(18,22,30,.86);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);' +
+    'box-shadow:0 6px 22px rgba(0,0,0,.28)}' +
     '#ls-fixed{position:fixed;left:12px;bottom:12px;z-index:2147483000;background:rgba(18,22,30,.82);' +
     'color:#f8fafc;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:0 6px 22px rgba(0,0,0,.28)}' +
     '#ls-fixed[data-inv="1"]{background:rgba(255,255,255,.9);color:#0f172a}' +
@@ -332,11 +338,24 @@
     if (slotSel) {
       try { host = document.querySelector(slotSel); } catch (e) { host = null; }
     }
-    if (host) {
-      host.appendChild(box);
-    } else {
-      box.id = 'ls-fixed';
-      document.body.appendChild(box);
+
+    function narrow() {
+      try { return window.matchMedia('(max-width:640px)').matches; } catch (e) { return false; }
+    }
+    function place() {
+      if (!host) { box.id = 'ls-fixed'; box.setAttribute('data-placed', 'float'); document.body.appendChild(box); return; }
+      var float = narrow();
+      var target = float ? document.body : host;
+      if (box.parentNode !== target) target.appendChild(box);
+      box.setAttribute('data-placed', float ? 'float' : 'header');
+    }
+    place();
+    if (window.matchMedia) {
+      try {
+        var mq = window.matchMedia('(max-width:640px)');
+        if (mq.addEventListener) mq.addEventListener('change', place);
+        else if (mq.addListener) mq.addListener(place);
+      } catch (e) { /* noop */ }
     }
   }
 
