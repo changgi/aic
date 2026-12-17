@@ -29,6 +29,7 @@ archive_api.py 대비 보강:
 from __future__ import annotations
 
 import asyncio
+import hmac
 import json
 import logging
 import os
@@ -171,7 +172,8 @@ class SmsTestRequest(BaseModel):
 def verify_api_key(x_api_key: Optional[str] = Header(None, alias="X-API-Key")) -> None:
     if not API_KEY:
         return
-    if x_api_key != API_KEY:
+    # 길이·문자 비교 시간을 흘리지 않는다
+    if not x_api_key or not hmac.compare_digest(x_api_key, API_KEY):
         raise HTTPException(status_code=401, detail="유효하지 않은 API 키")
 
 
@@ -264,9 +266,12 @@ def health() -> dict:
     }
 
 
-@app.get("/api/v1/baselines", tags=["baseline"],
-         dependencies=[])
-def list_baselines() -> dict:
+@app.get("/api/v1/baselines", tags=["baseline"])
+def list_baselines(
+    x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+) -> dict:
+    # 베이스라인 이름·검사한 디렉토리 경로가 드러난다 — API 키가 있으면 다른 라우트처럼 검증한다
+    verify_api_key(x_api_key)
     items = []
     for f in sorted(BASELINE_DIR.glob("*.json")):
         try:
@@ -481,7 +486,11 @@ async def baseline_compare(
 
 
 @app.get("/api/v1/events", tags=["events"])
-def recent_events(limit: int = 50) -> dict:
+def recent_events(
+    limit: int = 50,
+    x_api_key: Optional[str] = Header(None, alias="X-API-Key"),
+) -> dict:
+    verify_api_key(x_api_key)
     if limit < 1 or limit > 500:
         raise HTTPException(400, "limit은 1~500 사이여야 합니다")
     return {"events": get_events(limit), "total_in_cache": len(_RECENT_EVENTS)}

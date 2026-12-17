@@ -162,7 +162,7 @@ class FileReport:
 # ─────────────────────────────────────────────────────────
 
 def compute_hashes(path: Path, chunk_size: int = 1 << 20) -> tuple[str, str]:
-    md5 = hashlib.md5()
+    md5 = hashlib.md5(usedforsecurity=False)
     sha256 = hashlib.sha256()
     with path.open("rb") as f:
         while chunk := f.read(chunk_size):

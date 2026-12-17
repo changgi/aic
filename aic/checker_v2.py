@@ -66,7 +66,7 @@ def scan_file(path: Path, compute_hash: bool = True,
     size = path.stat().st_size
     header = b""
     trailer_buf = b""
-    md5 = hashlib.md5() if compute_hash else None
+    md5 = hashlib.md5(usedforsecurity=False) if compute_hash else None
     sha256 = hashlib.sha256() if compute_hash else None
     had_io = False
 
