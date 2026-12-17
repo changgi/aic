@@ -296,7 +296,7 @@
       var t = lookup(el.innerText) || lookup(el.textContent);
       if (t == null) continue;
       if (el.querySelector(GUARD) && t.indexOf('<a ') === -1 && t.indexOf('<button') === -1) continue;
-      el.innerHTML = t;
+      el.innerHTML = t; // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 정적 영문 번역 사전의 값(사용자 입력 아님)
     }
   }
 
@@ -368,7 +368,7 @@
     box.setAttribute('data-ink', ds.ink || 'dark');
     box.setAttribute('role', 'group');
     box.setAttribute('aria-label', 'Language / 언어');
-    box.innerHTML =
+    box.innerHTML = // nextsast:ignore KR-GOV-KISA-1-04-XSS-001 — 언어 토글 링크(같은 페이지 주소만 만든다)
       '<span class="ls-d">' +
       '<a href="' + esc(hrefFor('ko')) + '" lang="ko" hreflang="ko"' + (isEN ? '' : ' aria-current="true"') + '>KO</a>' +
       '<span class="ls-sep" aria-hidden="true"></span>' +

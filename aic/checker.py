@@ -162,7 +162,7 @@ class FileReport:
 # ─────────────────────────────────────────────────────────
 
 def compute_hashes(path: Path, chunk_size: int = 1 << 20) -> tuple[str, str]:
-    md5 = hashlib.md5(usedforsecurity=False)
+    md5 = hashlib.md5(usedforsecurity=False)  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK, ULTRA-CRYPTO-001 — SHA-256 과 함께 남기는 호환 해시(무결성 판정은 SHA-256)
     sha256 = hashlib.sha256()
     with path.open("rb") as f:
         while chunk := f.read(chunk_size):

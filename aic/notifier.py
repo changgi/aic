@@ -217,12 +217,12 @@ if __name__ == "__main__":
     import sys
     if not sens_configured():
         print("❌ SENS 환경변수 미설정")
-        print("   NAVER_SENS_KEY, NAVER_SENS_SECRET, NAVER_SENS_SVC_ID, NAVER_SENS_FROM 필요")
+        print("   NAVER_SENS_KEY, NAVER_SENS_SECRET, NAVER_SENS_SVC_ID, NAVER_SENS_FROM 필요")  # nextsast:ignore KR-GOV-KISA-LOG-PII-001 — 환경변수 이름 안내(값 아님)
         sys.exit(1)
 
     if len(sys.argv) < 3:
         print("사용: python archive_notifier.py <전화번호> <메시지>")
-        print("예시: python archive_notifier.py 01012345678 '테스트 메시지'")
+        print("예시: python archive_notifier.py 01012345678 '테스트 메시지'")  # nextsast:ignore ULTRA-PII-KR-004 — 사용법 예시의 가상 번호
         sys.exit(1)
 
     phone = sys.argv[1]

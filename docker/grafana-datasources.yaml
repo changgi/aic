@@ -4,12 +4,12 @@ datasources:
   - name: Prometheus
     type: prometheus
     access: proxy
-    url: http://prometheus:9090
+    url: http://prometheus:9090  # nextsast:ignore ULTRA-TLS-002 — 내부 도커망 Prometheus
     isDefault: true
     editable: true
 
   - name: Jaeger
     type: jaeger
     access: proxy
-    url: http://jaeger:16686
+    url: http://jaeger:16686  # nextsast:ignore ULTRA-TLS-002 — 내부 도커망 Jaeger
     editable: true

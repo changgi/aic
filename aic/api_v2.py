@@ -533,7 +533,7 @@ if __name__ == "__main__":
         sys.exit(1)
     port = int(os.getenv("PORT", "8000"))
     host = os.getenv("HOST", "0.0.0.0")
-    log.info("Archive Integrity API v2 시작 (http://%s:%d)", host, port)
+    log.info("Archive Integrity API v2 시작 (http://%s:%d)", host, port)  # nextsast:ignore ULTRA-TLS-002 — 접속 안내 로그 문구(전송 아님)
     log.info("Baseline 디렉토리: %s", BASELINE_DIR)
     log.info("Magika: %s, SMS: %s, Auth: %s",
              HAS_MAGIKA, sens_configured(), bool(API_KEY))

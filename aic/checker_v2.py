@@ -66,7 +66,7 @@ def scan_file(path: Path, compute_hash: bool = True,
     size = path.stat().st_size
     header = b""
     trailer_buf = b""
-    md5 = hashlib.md5(usedforsecurity=False) if compute_hash else None
+    md5 = hashlib.md5(usedforsecurity=False) if compute_hash else None  # nextsast:ignore KR-GOV-KISA-2-04-CRYPTO-001, KR-GOV-KISA-2-01-CRYPTO-WEAK, ULTRA-CRYPTO-001 — SHA-256 과 함께 남기는 호환 해시(판정은 SHA-256)
     sha256 = hashlib.sha256() if compute_hash else None
     had_io = False
 

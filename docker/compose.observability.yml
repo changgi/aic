@@ -27,7 +27,7 @@ services:
       # OTEL 활성화 → otel-collector로 전송
       AIC_OTEL_ENABLED: "1"
       AIC_OTEL_SERVICE_NAME: "archive-integrity"
-      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"
+      OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector:4317"  # nextsast:ignore ULTRA-TLS-002 — 내부 도커망 otel-collector
       OTEL_EXPORTER_OTLP_INSECURE: "true"
     volumes:
       - type: bind
