@@ -18,7 +18,7 @@ jobs:
         with:
           python-version: '3.12'
       - name: 의존성 설치
-        run: pip install -e ".[dev]"
+        run: pip install -e ".[dev,api]"
       - name: 시험
         run: python -m pytest -q
       - name: 시크릿 스캔 (gitleaks)
